@@ -14,4 +14,7 @@ for(const scope of ['cw','gcw','ar','all'])for(const side of [0,1]){
  check(z.lastMovement.from!==z.lastMovement.to,'enemy changes position');
  let copy=JSON.parse(JSON.stringify(z));check(copy.lastMovement.to===z.lastMovement.to,'movement metadata serializable');
 }
+// V0.2.3 finite and unlimited round cap regression.
+for(let limit=5;limit<=100;limit+=5){let x=G.newGame({scope:'cw',victory:'turn',turnLimit:limit});x.round=limit;G.checkWin(x);check(x.winner===null,'no premature round-limit victory');x.round=limit+1;G.checkWin(x);check(x.winner!==null,'round cap enforced');}
+let unlimited=G.newGame({scope:'cw',victory:'turn',turnLimit:'unlimited'});unlimited=JSON.parse(JSON.stringify(unlimited));unlimited.round=10001;G.checkWin(unlimited);check(unlimited.winner===null,'unlimited survives save roundtrip and high round');Object.keys(unlimited.ownership).forEach(id=>unlimited.ownership[id]=unlimited.player);G.checkWin(unlimited);check(unlimited.winner===unlimited.player,'unlimited still ends on total conquest');
 console.log(`PASS: ${checks} assertions (includes randomized smoke sequences)`);

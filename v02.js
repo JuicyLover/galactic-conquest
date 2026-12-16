@@ -44,7 +44,7 @@ const setupHints022={
  difficulty:{Rookie:'Easier console opponents.',Normal:'Standard console opponents.',Expert:'Harder console opponents.'},
  strategic:{Rookie:'Enemy fleet decisions are more random.',Normal:'Standard enemy fleet decision-making.',Veteran:'Currently uses Normal AI; advanced tuning pending.',Expert:'Currently uses Normal AI; advanced tuning pending.'},
  personality:{balanced:'Standard priorities for enemy fleet moves.',aggressive:'Enemy favors engaging your fleets.',defensive:'Enemy gives extra priority to opposing fleets.',expansionist:'Enemy favors capturing neutral territories.',tactician:'Advanced tactics pending; currently uses Balanced AI.'},
- victory:{total:'Control every strategic location.',majority:'Control at least 75% of strategic locations.',hq:'Capture the opposing headquarters.',turn:'Most territories at the round limit; income and credits break ties.'}
+ victory:{total:'Control every strategic location.',majority:'Control at least 75% of strategic locations.',hq:'Capture the opposing headquarters.',turn:'Most territories at the round limit; no cap with Fight to the Death.'}
 };
 const modeHints022={sup:'Capture command posts in large ground battles.',attack:'Attack objectives in Instant Action.',defend:'Defend objectives in Instant Action.',team:'Eliminate the opposing ground team.',on:'Solo timed eliminations; operations not yet playable.',space:'Defeat the opposing starfighter team.',son:'Solo timed space eliminations; operations pending.'};
 const originalSetup02=setup;
@@ -76,7 +76,7 @@ setup=function(){
  function refresh(){
   for(const select of accordion.querySelectorAll('select')){let hint=accordion.querySelector('#setup-hint-'+select.id);hint.textContent=setupHints022[select.id]?.[select.value]||''}
   accordion.querySelector('#setup-hint-campaignName').textContent='Name used to identify this saved campaign.';
-  let limit=accordion.querySelector('#turnLimit'),limitHint=accordion.querySelector('#setup-hint-turnLimit');limitHint.textContent=accordion.querySelector('#victory').value==='turn'?'Campaign ends after '+Math.max(1,Math.min(999,Number(limit.value)||30))+' completed rounds.':'Only used with the Turn Limit victory condition.';
+  let limit=accordion.querySelector('#turnLimit'),limitHint=accordion.querySelector('#setup-hint-turnLimit');limitHint.textContent=limit.value==='unlimited'?(accordion.querySelector('#victory').value==='turn'?'No round cap; conquer every territory to win.':'No round cap; your selected victory condition applies.'):(accordion.querySelector('#victory').value==='turn'?'Campaign ends after '+limit.value+' completed rounds.':'Only used with the Turn Limit victory condition.');
   accordion.querySelector('#setup-hint-specialties').textContent=specialties.checked?'Enable current income and fleet discounts; more benefits pending.':'Disable all planetary specialty benefits.';
   const count=accordion.querySelectorAll('.mode:checked').length;let modeNote=sections[1].panel.querySelector(':scope > small:not(.setting-hint)');if(modeNote)modeNote.textContent=count+' of 7 modes enabled. Unavailable battles can be simulated.';
  }
