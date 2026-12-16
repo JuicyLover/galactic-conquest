@@ -2,3 +2,27 @@
 
 /* V0.2.1 map gesture viewport */
 .mapwrap{height:52vh;height:52svh;min-height:290px;max-height:620px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}.mapwrap svg{display:block;width:100%;height:100%;min-width:0;touch-action:none;cursor:grab}.mapwrap svg:active{cursor:grabbing}.mapwrap svg *{touch-action:none}.mapwrap .node{cursor:pointer}.maphint{line-height:1.45;display:block}.mapwrap .node:focus:not(:focus-visible) .halo{stroke-width:1}
+
+/* V0.2.2 campaign settings: fixed-size shell, one independently scrolling panel. */
+main:has(.campaign-setup){padding-bottom:env(safe-area-inset-bottom,0px)}
+main:has(.campaign-setup) footer{display:none}
+main:has(.campaign-setup) .top{margin-bottom:9px}
+.campaign-setup{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 100px);height:calc(100svh - 100px - env(safe-area-inset-bottom,0px));min-height:340px;max-height:1100px}
+.campaign-setup .setupintro{flex:none;margin:0;padding:10px 12px}
+.campaign-setup .setupintro h2{font-size:21px;line-height:1.25;margin:0 0 3px}
+.campaign-setup .setupintro small{display:block;font-size:12px}
+.setup-accordion{display:flex;flex-direction:column;flex:1;min-height:0;gap:7px}
+.campaign-setup .setup-section{margin:0;padding:0;flex:none;display:flex;flex-direction:column;overflow:hidden;min-height:0;border-radius:10px}
+.campaign-setup .setup-section.expanded{flex:1}
+.setup-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-radius:0;background:transparent;color:var(--blue);font-size:15px;text-align:left;padding:10px 12px;min-height:44px;flex:none}
+.setup-toggle[aria-expanded=true]{background:#193247;border-bottom:1px solid #36536c}
+.setup-chevron{font-size:21px;line-height:1;transform:rotate(-90deg)}.setup-toggle[aria-expanded=true] .setup-chevron{transform:rotate(0)}
+.setup-panel{overflow:auto;overscroll-behavior-y:contain;min-height:0;padding:6px 12px 10px;scrollbar-width:thin;flex:1;-webkit-overflow-scrolling:touch}
+.setup-panel[hidden]{display:none}
+.campaign-setup label:not(.check){margin:6px 0 3px;font-size:12px;font-weight:600;color:#bdcfe0}
+.campaign-setup input:not([type=checkbox]),.campaign-setup select{padding:7px 10px;font-size:16px;min-height:44px}
+.setting-hint{display:block;font-size:11px;line-height:1.3;color:#a9bfd2;margin:4px 0 6px;overflow-wrap:break-word}
+.campaign-setup .check{min-height:44px;padding:6px 8px;margin:4px 0;gap:9px}
+.campaign-setup .check .mode-copy{display:block;min-width:0}.mode-title{display:block;font-size:13px;font-weight:600}.campaign-setup .check .setting-hint{margin:2px 0 0}
+.setup-begin{flex:none;min-height:46px;margin:0}
+@media(max-height:480px){.campaign-setup{min-height:360px}}

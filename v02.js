@@ -33,7 +33,56 @@ if(typeof ResizeObserver!=='undefined'){resize021=new ResizeObserver(()=>{if(svg
 }
 const originalRender02=render;render=function(){if(state&&!state.fleets.some(f=>f.id===fleet&&f.side===state.player))fleet=state.fleets.find(f=>f.side===state.player)?.id;originalRender02();setupCamera021()};
 const originalHome02=home;home=function(){if(!motion02){camera021=null;cameraSlot021=null;resize021?.disconnect();originalHome02()}};
-const originalSetup02=setup;setup=function(){originalSetup02();app.querySelector('h2').outerHTML='<div class="setupintro"><div class="kicker">CAMPAIGN COMMAND / SINGLE PLAYER</div><h2>Establish your campaign</h2><small>Choose your era, faction and combat rules.</small></div>';let cards=app.querySelectorAll('.card');cards.forEach(c=>c.classList.add('setup-section'));cards[0].insertAdjacentHTML('afterbegin','<div class="kicker">01 · GALAXY & FACTION</div>');let c=cards[1];c.querySelector('h2').remove();c.innerHTML='<details open><summary>02 · Combat mode selection</summary>'+c.innerHTML+'</details>';let d=cards[2].querySelector('details');d.open=false;d.querySelector('summary').textContent='03 · Advanced campaign rules'};
+// V0.2.2 campaign setup: compact exclusive accordion, live option explanations.
+const setupHints022={
+ scope:{cw:'6 locations from the Clone Wars.',gcw:'9 locations from the Galactic Civil War.',ar:'7 locations from the Age of Resistance.',all:'All 22 locations across the three eras.'},
+ faction:{rep:'Republic vs. Separatists; starts at Kamino.',cis:'Separatists vs. Republic; starts at Geonosis.',reb:'Rebels vs. Empire; starts at Yavin 4.',emp:'Empire vs. Rebels; starts at Death Star II.',res:'Resistance vs. First Order; starts at Ajan Kloss.',fo:'First Order vs. Resistance; starts at Starkiller Base.'},
+ scenario:{classic:'Begin with preset faction territories.',random:'Headquarters stay fixed; other territories are shuffled.',expansion:'Each side starts at its HQ; all other territories are neutral.',odds:'Start with one HQ; the enemy controls the rest.'},
+ invasion:{staged:'Win the space battle, then invade immediately.',classic:'Win the orbital battle to capture the territory.',separate:'Win in orbit, then invade on a later turn.'},
+ neutral:{local:'Fight weak local defenders (Rookie difficulty).',unopposed:'Capture neutral territory without a battle.',fortified:'Fight defenders at your selected battle difficulty.'},
+ economy:{hybrid:'50% territorial income each turn, plus battle rewards.',classic:'Full territorial income for both sides after battles, plus rewards.',turn:'Full territorial income each turn; no battle rewards.'},
+ difficulty:{Rookie:'Easier console opponents.',Normal:'Standard console opponents.',Expert:'Harder console opponents.'},
+ strategic:{Rookie:'Enemy fleet decisions are more random.',Normal:'Standard enemy fleet decision-making.',Veteran:'Currently uses Normal AI; advanced tuning pending.',Expert:'Currently uses Normal AI; advanced tuning pending.'},
+ personality:{balanced:'Standard priorities for enemy fleet moves.',aggressive:'Enemy favors engaging your fleets.',defensive:'Enemy gives extra priority to opposing fleets.',expansionist:'Enemy favors capturing neutral territories.',tactician:'Advanced tactics pending; currently uses Balanced AI.'},
+ victory:{total:'Control every strategic location.',majority:'Control at least 75% of strategic locations.',hq:'Capture the opposing headquarters.',turn:'Most territories at the round limit; income and credits break ties.'}
+};
+const modeHints022={sup:'Capture command posts in large ground battles.',attack:'Attack objectives in Instant Action.',defend:'Defend objectives in Instant Action.',team:'Eliminate the opposing ground team.',on:'Solo timed eliminations; operations not yet playable.',space:'Defeat the opposing starfighter team.',son:'Solo timed space eliminations; operations pending.'};
+const originalSetup02=setup;
+setup=function(){
+ originalSetup02();
+ const cards=[...app.querySelectorAll('.card')], begin=app.querySelector('button.wide');
+ const titles=['Galaxy & Faction','Combat mode selection','Advanced campaign rules'];
+ const screen=document.createElement('section');screen.className='campaign-setup';
+ const intro=document.createElement('div');intro.className='setupintro';intro.innerHTML='<h2>Select Campaign Settings</h2><small>Choose your era, faction and combat rules.</small>';screen.append(intro);
+ const accordion=document.createElement('div');accordion.className='setup-accordion';screen.append(accordion);
+ cards[1].querySelector('h2').remove();let oldDetails=cards[2].querySelector('details');oldDetails.querySelector('summary').remove();cards[2].replaceChildren(...oldDetails.childNodes);
+ const sections=cards.map((card,i)=>{
+  const panel=document.createElement('div');panel.id='setup-panel-'+i;panel.className='setup-panel';panel.replaceChildren(...card.childNodes);
+  const header=document.createElement('button');header.type='button';header.className='setup-toggle';header.id='setup-toggle-'+i;header.setAttribute('aria-controls',panel.id);header.innerHTML='<span class="setup-title">'+titles[i]+'</span><span class="setup-chevron" aria-hidden="true">⌄</span>';
+  panel.setAttribute('role','region');panel.setAttribute('aria-labelledby',header.id);
+  card.classList.add('setup-section');card.replaceChildren(header,panel);accordion.append(card);
+  return {card,header,panel};
+ });
+ function expand(index){sections.forEach(({card,header,panel},i)=>{let open=i===index;card.classList.toggle('expanded',open);header.setAttribute('aria-expanded',String(open));panel.hidden=!open});if(index>=0)sections[index].panel.scrollTop=0}
+ sections.forEach(({header},i)=>header.addEventListener('click',()=>expand(header.getAttribute('aria-expanded')==='true'?-1:i)));
+ for(const control of accordion.querySelectorAll('select, input:not([type="checkbox"])')){
+  const label=control.previousElementSibling;if(label?.tagName==='LABEL')label.htmlFor=control.id;
+  const hint=document.createElement('small');hint.id='setup-hint-'+control.id;hint.className='setting-hint';control.after(hint);control.setAttribute('aria-describedby',hint.id);
+ }
+ for(const input of accordion.querySelectorAll('.mode')){
+  const label=input.closest('label');const title=label.textContent.trim().replace(' (operations deferred)','');const copy=document.createElement('span');copy.className='mode-copy';copy.innerHTML='<span class="mode-title">'+esc(title)+'</span><small class="setting-hint">'+esc(modeHints022[input.value])+'</small>';label.replaceChildren(input,copy);
+ }
+ const specialties=accordion.querySelector('#specialties'),specialLabel=specialties.closest('label'),specialCopy=document.createElement('span');specialCopy.className='mode-copy';specialCopy.innerHTML='<span class="mode-title">Planetary specialties</span><small class="setting-hint" id="setup-hint-specialties"></small>';specialLabel.replaceChildren(specialties,specialCopy);specialties.setAttribute('aria-describedby','setup-hint-specialties');
+ function refresh(){
+  for(const select of accordion.querySelectorAll('select')){let hint=accordion.querySelector('#setup-hint-'+select.id);hint.textContent=setupHints022[select.id]?.[select.value]||''}
+  accordion.querySelector('#setup-hint-campaignName').textContent='Name used to identify this saved campaign.';
+  let limit=accordion.querySelector('#turnLimit'),limitHint=accordion.querySelector('#setup-hint-turnLimit');limitHint.textContent=accordion.querySelector('#victory').value==='turn'?'Campaign ends after '+Math.max(1,Math.min(999,Number(limit.value)||30))+' completed rounds.':'Only used with the Turn Limit victory condition.';
+  accordion.querySelector('#setup-hint-specialties').textContent=specialties.checked?'Enable current income and fleet discounts; more benefits pending.':'Disable all planetary specialty benefits.';
+  const count=accordion.querySelectorAll('.mode:checked').length;let modeNote=sections[1].panel.querySelector(':scope > small:not(.setting-hint)');if(modeNote)modeNote.textContent=count+' of 7 modes enabled. Unavailable battles can be simulated.';
+ }
+ accordion.addEventListener('change',refresh);accordion.addEventListener('input',refresh);
+ begin.classList.add('setup-begin');screen.append(begin);app.replaceChildren(screen);expand(0);refresh();
+};
 const oldSelect02=selectNode,oldFleet02=chooseFleet,oldBuild02=doBuild,oldInvade02=doInvade,oldTab02=changeTab;
 selectNode=id=>{if(!motion02)oldSelect02(id)};chooseFleet=id=>{if(!motion02)oldFleet02(id)};doBuild=id=>{if(!motion02)oldBuild02(id)};doInvade=()=>{if(!motion02)oldInvade02()};changeTab=t=>{if(!motion02)oldTab02(t)};
 function enemyReport(){if(!state?.lastEnemyReport)return '';let r=state.lastEnemyReport;return `<details class="enemyreport" open><summary>ENEMY ACTIVITY · ROUND ${r.round}</summary>${r.lines.map(x=>`<p>${esc(x)}</p>`).join('')}</details>`}
