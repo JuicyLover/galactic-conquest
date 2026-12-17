@@ -43,3 +43,6 @@ button,input,select{border-radius:4px;background:#111923;border-color:#4a6175;co
 .battlehead{background:radial-gradient(ellipse at 95% 30%,#31547055,transparent 64%),linear-gradient(125deg,#201f17,#0a121b);border-color:#92793c}.battlehead h2{color:var(--gold);font-size:24px}.battlehead .kicker{color:var(--gold)}.battleinfo .metric{border-left:2px solid #688eac}.settingsgrid .kv span:last-child{color:#ecf3f8}.resultbar button{font-weight:800;text-transform:uppercase;letter-spacing:.9px}footer{color:#91a2af;letter-spacing:.15px}
 @media(max-width:350px){.brandmark{width:170px;height:37px}.brand-sub025{font-size:8px;letter-spacing:.6px}.header-right025{gap:3px}.build025{font-size:9px}.nav button{letter-spacing:.2px}.campaign-setup .setupintro h2{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.brandmark{filter:none}}
+
+/* V0.2.7 */
+.fleetmark{min-width:0;overflow-wrap:anywhere}.fleetmark svg{flex-shrink:0}.fleet-controls024 select{max-width:100%}.mapwrap svg{background:#03070e}
