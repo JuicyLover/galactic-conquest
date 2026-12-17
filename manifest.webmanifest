@@ -1,1 +1,17 @@
-{"name":"Galactic Conquest Companion","short_name":"Galactic Conquest","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#080f19","theme_color":"#080f19","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "Galactic Conquest Companion",
+  "short_name": "Galactic Conquest",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06070b",
+  "theme_color": "#06070b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
