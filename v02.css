@@ -26,3 +26,6 @@ main:has(.campaign-setup) .top{margin-bottom:9px}
 .campaign-setup .check .mode-copy{display:block;min-width:0}.mode-title{display:block;font-size:13px;font-weight:600}.campaign-setup .check .setting-hint{margin:2px 0 0}
 .setup-begin{flex:none;min-height:46px;margin:0}
 @media(max-height:480px){.campaign-setup{min-height:360px}}
+
+/* V0.2.4 compact fleet command controls. */
+.fleet-controls024{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-bottom:12px}.fleet-controls024 label{margin:5px 0 0;font-size:12px;font-weight:600}.fleet-controls024 select{width:100%;min-width:0;min-height:44px;padding:9px 10px;font-size:16px;background:#0b1927;border-color:#4a657c;color:var(--text)}.fleet-controls024 select:disabled{opacity:.65}.enemy-orbit024{display:block;font-size:12px}
