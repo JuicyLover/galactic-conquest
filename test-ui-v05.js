@@ -1,0 +1,28 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8'),html=read('index.html'),app={innerHTML:''},storage=new Map(),alerts=[];
+const c=vm.createContext({console,document:{getElementById(id){return id==='app'?app:{}},querySelector(){return null}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},alert:x=>alerts.push(x),confirm:()=>true,prompt:()=> 'Renamed campaign'});
+for(const file of ['data.js','supply.js','engine.js','storage10.js'])vm.runInContext(read(file),c);
+vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1],c);vm.runInContext(read('v02.js'),c);
+const run=x=>vm.runInContext(x,c),includes=(a,b)=>assert(a.includes(b),b);
+(async()=>{
+ run("state=GC.newGame({scope:'cw',faction:'rep',strategic:'Expert',personality:'tactician',seed:1});slot='123';fleet=1;selected='kam';tab='intel';render()");
+ for(const term of ['Campaign statistics','Expert','Tactician','Friendly military &amp; economy','Battle history (0)','Territory &amp; treasury history','Campaign log'])includes(app.innerHTML,term);
+ run("GC.buyBonus(state,0,'garrison');render()");includes(app.innerHTML,'Bonuses purchased');includes(app.innerHTML,'Credits earned');
+ run('home()');includes(app.innerHTML,'Manage campaign');includes(app.innerHTML,'Duplicate');includes(app.innerHTML,'Archive');
+ await run("manageSave05('123','rename')");assert.equal(run("saves['123'].name"),'Renamed campaign');
+ await run("manageSave05('123','duplicate')");assert.equal(run('Object.keys(saves).length'),2);assert.equal(run("Object.values(saves).filter(x=>x.name==='Renamed campaign (copy)').length"),1);
+ await run("manageSave05('123','archive')");includes(app.innerHTML,'Archived campaigns (1)');assert.equal(run("saves['123'].archived"),true);
+ await run("manageSave05('123','restore')");assert.equal(run("saves['123'].archived"),false);assert(!app.innerHTML.includes('Archived campaigns (1)'));
+ await run("load('123')");assert.equal(run('state.config.strategic'),'Expert');assert.equal(run('state.analytics.sides[0].purchased'),1);
+ run("state.fleets[0].at='sj';GC.move(state,1,'geo');GC.commitBattle(state,'garrison');save();home()");
+ await run("load('123')");assert.equal(run('state.pending.bonusState.status'),'committed');assert.equal(run('state.analytics.sides[0].used'),1);assert.equal(run("GC.commitBattle(state,'garrison')"),false);
+ run('GC.resolve(state,true);if(state.pending){GC.commitBattle(state);GC.resolve(state,true)}tab="intel";render()');includes(app.innerHTML,'Battle history (2)');includes(app.innerHTML,'Garrison');includes(app.innerHTML,'Friendly victory');
+ run("home();let exported05=JSON.stringify(saves['123']);");
+ await run("importSave({text:async()=>exported05})");assert.equal(run('Object.keys(saves).length'),3);
+ const before=run('Object.keys(saves).length');await run("importSave({text:async()=>'{\"version\":99}'})");assert.equal(run('Object.keys(saves).length'),before);assert(alerts.at(-1).includes('unsupported save version'));
+ run("home();saves['123'].pin027={v:1,salt:'0'.repeat(32),hash:'0'.repeat(64)};authorize027=async()=>false");
+ await run("manageSave05('123','rename')");assert.equal(run("saves['123'].name"),'Renamed campaign');
+ await run("manageSave05('123','duplicate')");assert.equal(run('Object.keys(saves).length'),before);
+ includes(html,'LIVE <span>·</span> V1.0');includes(html,"['random','Random']");includes(read('sw.js'),'gc-v1-live-1');assert(!html.includes('Tactician (placeholder)'));
+ console.log('PASS: V0.5 statistics, independent duplicate, rename/archive/restore, PIN gate, pending bonus recovery, import rejection, version and setup markup');
+})().catch(e=>{console.error(e);process.exitCode=1});
