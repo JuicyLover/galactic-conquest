@@ -456,6 +456,7 @@ function validateSave(input){
  if(!same(Object.keys(s.ownership),territories)||!Object.values(s.ownership).every(v=>[-1,0,1].includes(v)))fail('territorial ownership');
  if(!pair(s.hq,x=>x===null||territories.includes(x)))fail('headquarters');
  if(!s.fleets.every(f=>obj(f)&&integer(f.id)&&f.id>0&&side(f.side)&&ids.includes(f.at)&&(f.name===undefined||typeof f.name==='string'&&f.name.length<=100))||new Set(s.fleets.map(f=>f.id)).size!==s.fleets.length||!integer(s.nextId)||s.nextId<=Math.max(0,...s.fleets.map(f=>f.id)))fail('fleet records');
+ for(const at of ids){const ships=s.fleets.filter(f=>f.at===at);if(ships.length>1&&(ships.length!==2||ships[0].side===ships[1].side||!s.pending||s.pending.at!==at||!['space','boarding'].includes(s.pending.kind)))fail('overlapping fleets')}
  if(!Array.isArray(s.sieges)||!s.sieges.every(x=>obj(x)&&s.fleets.some(f=>f.id===x.fleet&&f.at===x.at)&&territories.includes(x.at)))fail('sieges');
  if(!obj(s.stats)||!['wins','losses','simulated'].every(k=>integer(s.stats[k]))||!Array.isArray(s.log)||!s.log.every(x=>obj(x)&&integer(x.round)&&typeof x.msg==='string'))fail('campaign log');
  if(s.inventory!==undefined&&!pair(s.inventory,a=>Array.isArray(a)&&a.length<=S.CAPACITY&&a.every(k=>known(D.bonuses,k))))fail('bonus inventory');
@@ -463,8 +464,10 @@ function validateSave(input){
  if(s.pending==null){if(s.phase!=='command')fail('missing pending battle');s.pending=null;}
  else{
   const b=s.pending;if(s.phase!=='battle'||!obj(b)||!['ground','space','boarding','operation'].includes(b.kind)||!ids.includes(b.at)||!side(b.attacker)||![-1,0,1].includes(b.defender)||b.attacker===b.defender||!s.fleets.some(f=>f.id===b.attackFleet&&f.side===b.attacker&&f.at===b.at)||b.defendFleet!=null&&!s.fleets.some(f=>f.id===b.defendFleet&&f.side===b.defender&&f.at===b.at))fail('pending battle');
-  if(b.brief!=null){const x=b.brief;if(!obj(x)||!known(D.modes,x.mode)||typeof x.map!=='string'||typeof x.faction!=='string'||!obj(x.settings)||Object.values(x.settings).some(v=>!['string','number','boolean'].includes(typeof v)))fail('battle briefing')}
-  const bonus=b.bonusState;if(bonus!==undefined&&(!obj(bonus)||!['select','committed'].includes(bonus.status)||['player','enemy','enemyPlanned'].some(k=>bonus[k]!=null&&!known(D.bonuses,bonus[k]))||bonus.status==='committed'&&(!Array.isArray(bonus.changes)||!Array.isArray(bonus.countered))))fail('battle commitment');
+  if(b.brief!=null){const x=b.brief;if(!obj(x)||!known(D.modes,x.mode)||typeof x.map!=='string'||typeof x.faction!=='string'||x.perspective!==undefined&&!side(x.perspective)||!obj(x.settings)||Object.values(x.settings).some(v=>!['string','number','boolean'].includes(typeof v)))fail('battle briefing');
+   if(s.schemaVersion===2&&!b.bonusState?.legacy&&Object.entries(x.settings).some(([k,v])=>!Object.hasOwn(D.settings[x.mode],k)||!D.settings[x.mode][k].includes(v)))fail('unsupported console setting');
+  }
+  const bonus=b.bonusState;if(bonus!==undefined&&(!obj(bonus)||!['select','committed'].includes(bonus.status)||['player','enemy','enemyPlanned'].some(k=>bonus[k]!=null&&!known(D.bonuses,bonus[k]))||bonus.status==='committed'&&(!Array.isArray(bonus.changes)||!bonus.changes.every(c=>obj(c)&&typeof c.key==='string'&&['string','number','boolean'].includes(typeof c.from)&&['string','number','boolean'].includes(typeof c.to))||!Array.isArray(bonus.countered)||!bonus.countered.every(c=>typeof c==='string'))))fail('battle commitment');
   if(b.kind==='operation'&&(!obj(b.operation)||!known(OPS,b.operation.type)||b.operation.at!==b.at))fail('pending operation');
   if(b.kind==='boarding'&&(!obj(b.space)||b.space.kind!=='space'||b.space.at!==b.at||typeof b.spaceAttackerWins!=='boolean'||!ids.includes(b.retreatAt)||!adjacent(s,b.at).includes(b.retreatAt)||!s.fleets.some(f=>f.id===b.space.attackFleet)||!s.fleets.some(f=>f.id===b.space.defendFleet)))fail('boarding stage');
  }

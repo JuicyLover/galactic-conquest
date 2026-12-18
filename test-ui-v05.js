@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8'),html=read('index.html'),app={innerHTML:''},storage=new Map(),alerts=[];
 const c=vm.createContext({console,document:{getElementById(id){return id==='app'?app:{}},querySelector(){return null}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},alert:x=>alerts.push(x),confirm:()=>true,prompt:()=> 'Renamed campaign'});
-for(const file of ['data.js','supply.js','engine.js'])vm.runInContext(read(file),c);
+for(const file of ['data.js','supply.js','engine.js','storage10.js'])vm.runInContext(read(file),c);
 vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1],c);vm.runInContext(read('v02.js'),c);
 const run=x=>vm.runInContext(x,c),includes=(a,b)=>assert(a.includes(b),b);
 (async()=>{
@@ -23,6 +23,6 @@ const run=x=>vm.runInContext(x,c),includes=(a,b)=>assert(a.includes(b),b);
  run("home();saves['123'].pin027={v:1,salt:'0'.repeat(32),hash:'0'.repeat(64)};authorize027=async()=>false");
  await run("manageSave05('123','rename')");assert.equal(run("saves['123'].name"),'Renamed campaign');
  await run("manageSave05('123','duplicate')");assert.equal(run('Object.keys(saves).length'),before);
- includes(html,'TEST <span>·</span> V0.5');includes(html,"['random','Random']");includes(read('sw.js'),'gc-v05-test-1');assert(!html.includes('Tactician (placeholder)'));
+ includes(html,'TEST <span>·</span> V1.0-RC1');includes(html,"['random','Random']");includes(read('sw.js'),'gc-v1-rc1');assert(!html.includes('Tactician (placeholder)'));
  console.log('PASS: V0.5 statistics, independent duplicate, rename/archive/restore, PIN gate, pending bonus recovery, import rejection, version and setup markup');
 })().catch(e=>{console.error(e);process.exitCode=1});

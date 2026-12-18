@@ -1,4 +1,54 @@
-# Galactic Conquest V0.5 — TEST command interface
+# Galactic Conquest V1.0-RC1 — TEST release candidate
+
+## Install / update on TEST
+
+1. Export important campaigns from the current app before upgrading.
+2. Extract the supplied ZIP, upload its contents into the existing repository root on the TEST branch, and commit to TEST (not main).
+3. Wait for GitHub Pages deployment, then open your existing app in Safari while online. Confirm the permanent TEST · V1.0-RC1 label.
+4. If the previous service worker keeps the old build open, reload while online. On V1.0-RC1, future downloaded updates appear on the Campaign Command main menu; choose Apply update when ready. Do NOT clear Safari website data to force an update, since that may delete campaigns.
+5. For an iPhone app icon: Safari Share → Add to Home Screen. Wait until Campaign Command says Offline ready before trying airplane mode. If opening as a home-screen web app creates a separate browser storage context on your device, import an exported campaign.
+
+**This is a release candidate, not an already published LIVE release.** V0.5 is provisionally accepted. Keep the current TEST deployment for your checks. Following acceptance, create a separately labeled V1.0 LIVE bundle and publish it on the stable branch. V2.0 multiplayer and V3.0 Legacy are planned separately; intermediate updates remain possible.
+
+### V1.0-RC1 changes
+- Main menu: dedicated New campaign, Guide, existing campaigns, archive, import and install/offline status. Guide available from the header during campaigns and battle briefings without changing game state. Complete in-app reference covers rules, console setup, bonuses, all planet specialties, special operations, saving, installation and privacy.
+- Improved result presentation; clear victory/defeat confirmation, construction confirmation and warning before ending a turn with unused movement. One-step undo only for a peaceful friendly-territory or empty-waypoint movement, before the next state-changing action or leaving the campaign. Undo is session-only, not stored across reopening. No undo for battles, captures, confirmed purchases or completed turns. If the player has lost every controlled territory and fleet, offer optional concession; otherwise preserve the existing victory conditions.
+- Long action and campaign logs display recent entries with buttons to show earlier ones. All events are preserved in the saved campaign. Accessible labels, focus styling, larger controls, compact phone-first layouts and reduced-motion preferences.
+- The original icon is now available in appropriate 180, 192 and 512 px PNG sizes, plus a maskable 512 px version, and SVG. No external visual assets.
+- TEST retains the original `gc-v01-saves` storage key. A bounded best-effort previous save-list snapshot is kept after successful changes. If reading a damaged list fails, explicit recovery is offered; the user may lose more recent changes, so regular exported backups remain essential. A blocked write triggers a warning and does not deliberately overwrite another tab's changes. Existing save schema and pending-battle migration preserved. Import checks reject invalid settings/commitment data and overlapping fleets outside supported pending orbital/boarding battles.
+- App shell install caches the 13 local runtime assets together under a versioned scope-specific cache. It serves shell assets from one cache version offline, does not capture other paths or channels, and activation of a waiting update is offered from the main menu. Old pre-V1 caches are not deleted automatically, to avoid affecting other scopes. Install requires an initial online visit. This is a static offline companion with no console integration or backend.
+- Unofficial fan companion information and privacy notice explain local storage and PIN limitations. No personal campaigns are included in the distribution.
+
+### Short acceptance check (about five minutes, excluding a console match)
+1. Current TEST label is V1.0-RC1 and the command menu/guide are usable.
+2. Open an existing campaign; verify credits, fleets, pending battle/bonus if applicable, and saved history. Try a peaceful move and Undo (optional).
+3. Make a normal strategic move/end turn, then close and reopen; progress persists.
+4. Inspect a generated battle briefing when one appears; verify the console settings and report the result when you next play.
+5. Export one campaign and import it as a separate save. Ensure PIN-protected features still work, if used.
+6. On the main menu, wait for Offline ready. With airplane mode on, close/reopen the app and open a saved campaign. Turn airplane mode off afterward. Do not clear site data.
+7. Check the main menu, map and navigation for clipping on the iPhone. Report any issue; otherwise approve promotion to LIVE.
+
+### Automated verification (run from package root using Node.js)
+```sh
+node test.js
+node test-v03.js
+node test-v04.js
+node test-v05.js
+node test-ui-v03.js
+node test-ui-v04.js
+node test-ui-v05.js
+node test-storage-v10.js
+node test-sw-v10.js
+node test-campaigns-v10.js
+node test-ui-v10.js
+```
+All eleven suites passed. The extended 192-campaign run exercised all four scopes, all four victory conditions, strategic difficulties, commander personalities, multiple economies, invasions, scenarios, neutral rules, disabled modes, specialties, operations, and boarding. It resolved 8,868 engagements over 5,018 counted rounds and passed 205,300 invariant/reload/setting assertions. All 48 finite turn-limit campaigns concluded. The remaining rules completed 105 of 144 campaigns within the 55-round test cutoff (39 ongoing: 9 majority, 3 HQ and 27 total conquest); there were no illegal states or battle loops detected. This is not evidence that difficulty win rates or long-war balance are calibrated. 1,049 battles intentionally lacked a compatible briefing under the test's disabled-mode combinations; the app simulated them. Real iPhone Safari layout, hosted service worker behavior, and PlayStation menu compatibility still need user verification; the UI harness is a Node markup/interaction test and the service-worker harness is mocked, not a real browser.
+
+### TEST / LIVE deployment design after acceptance
+Keep a stable public build at the existing repository-root URL and a separate candidate under a distinct path, for example `/galactic-conquest/test/`, in addition to the TEST source branch. A static site cannot independently serve two branches at the same path. After approving V1.0, package a LIVE root build with the LIVE label, `CHANNEL10='LIVE'` and `gc-v1-live-saves` storage key, its own manifest name/icon identity and a freshly versioned shell cache name/status check. Put the TEST candidate in the test subfolder only when you are ready to maintain two deployments. The service workers match only their exact shell paths and use scope-specific cache identifiers. Existing TEST campaigns remain in their legacy key; export/import to transfer one to LIVE intentionally. No automatic copying or merging. Do not change branch deployment or upload to main until the user accepts the candidate.
+
+
+## Earlier implementation and developer reference
 
 Open `index.html` from a local static server. For phone installation, upload the contents of this folder to a GitHub Pages repository (or another HTTPS static host). On iPhone, open the hosted URL in Safari, then Share → Add to Home Screen. An initial online load is needed to cache the app. No backend required. Local data belongs to the browser/origin; export campaigns for backup.
 
@@ -18,7 +68,7 @@ Open `http://localhost:8000` (from this folder). Run core checks with `node test
 - `test.js`: engine smoke/invariant checks, including V0.2 movement regressions.
 - `v02.js`, `v02.css`: mobile command interface and animation layer.
 
-Use New campaign, select era/faction, then select your fleet and a highlighted destination. Build fleets at friendly unoccupied territories. End turn to trigger enemy AI; when a battle appears, play it on your console and report victory/defeat, or simulate. Confirm any result before proceeding. All seven modes are individually toggleable. Onslaught modes are used for special operations, not territorial captures. V0.4 implements military bonuses, all specialties, operations, HQ rebuilding and provisional boarding. Missions Attack/Defend faction behavior and STB unit labels still need PlayStation testing; V0.5 adds strategic AI, detailed campaign statistics and save management; undo and final release polish remain subsequent work. Live iPhone/PlayStation and hosted service-worker verification are required.
+Use New campaign, select era/faction, then select your fleet and a highlighted destination. Build fleets at friendly unoccupied territories. End turn to trigger enemy AI; when a battle appears, play it on your console and report victory/defeat, or simulate. Confirm any result before proceeding. All seven modes are individually toggleable. Onslaught modes are used for special operations, not territorial captures. V0.4 implements military bonuses, all specialties, operations, HQ rebuilding and provisional boarding. Missions Attack/Defend faction behavior and STB unit labels still need PlayStation testing; V0.5 adds strategic AI, detailed campaign statistics and save management; V1.0-RC1 completes the release-candidate polish and adds command guidance, local recovery, limited peaceful-move undo and versioned offline caching. Live iPhone/PlayStation and hosted service-worker verification are required.
 
 
 ## V0.2 TEST

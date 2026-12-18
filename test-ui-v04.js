@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8'),html=read('index.html'),app={innerHTML:''},storage=new Map(),chosen={value:''};
 const document={getElementById(id){return id==='app'?app:{}},querySelector(q){return q==='input[name="battleBonus03"]:checked'?chosen:null}};
 const c=vm.createContext({console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},alert(){},confirm:()=>true});
-for(const file of ['data.js','supply.js','engine.js'])vm.runInContext(read(file),c);
+for(const file of ['data.js','supply.js','engine.js','storage10.js'])vm.runInContext(read(file),c);
 vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1],c);vm.runInContext(read('v02.js'),c);
 const run=x=>vm.runInContext(x,c),includes=(a,b)=>assert(a.includes(b),b);
 run(`state=GC.newGame({scope:'cw',faction:'rep',specialties:true,boarding:true});slot='v04-ui';tab='map';fleet=1;selected='kam';state.round=5;GC.scheduleOperation(state,0);render()`);
@@ -17,5 +17,5 @@ run(`state=GC.newGame({scope:'cw',faction:'rep',boarding:true,enabled:['space','
 includes(app.innerHTML,'CAPITAL SHIP BOARDING');includes(app.innerHTML,'Separatist Dreadnought');includes(app.innerHTML,'Verify the displayed mission');includes(app.innerHTML,'Console mission unavailable');includes(app.innerHTML,'Select military bonus');
 run(`skipBoard04()`);includes(app.innerHTML,'PLANETARY ENGAGEMENT');assert.equal(run('state.pending.kind'),'ground');
 run(`state=GC.newGame({scope:'cw',faction:'rep',enabled:['space','sup','on']});slot='supply-ui';tab='supply';fleet=1;selected='kam';render()`);
-includes(app.innerHTML,'Buy Tactical Support for 300 credits');includes(html,'id="operations"');includes(html,'id="boarding"');includes(html,'TEST <span>·</span> V0.5');
+includes(app.innerHTML,'Buy Tactical Support for 300 credits');includes(html,'id="operations"');includes(html,'id="boarding"');includes(html,'TEST <span>·</span> V1.0-RC1');
 console.log('PASS: operation markers and launch, solo result flow, lost HQ UI, intelligence, provisional boarding fallback, Tactical Support and V0.4 setup markup');

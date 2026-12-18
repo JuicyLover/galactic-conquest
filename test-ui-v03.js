@@ -4,7 +4,7 @@ const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8'),html=read('index.ht
 const app={innerHTML:''}, storage=new Map(), chosen={value:''}, alerts=[];
 const document={getElementById(id){return id==='app'?app:{}},querySelector(q){return q==='input[name="battleBonus03"]:checked'?chosen:null}};
 const c=vm.createContext({console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},alert:x=>alerts.push(x),confirm:()=>true});
-for(const file of ['data.js','supply.js','engine.js'])vm.runInContext(read(file),c);
+for(const file of ['data.js','supply.js','engine.js','storage10.js'])vm.runInContext(read(file),c);
 vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1],c);
 vm.runInContext(read('v02.js'),c);
 const run=x=>vm.runInContext(x,c), includes=(a,b)=>assert(a.includes(b),b);
@@ -29,5 +29,5 @@ assert.deepEqual(JSON.parse(storage.get('gc-v01-saves')).ui.inventory,[[],[]]);
 assert(alerts.every(x=>x==='This bonus is no longer available.'));
 run(`state=GC.newGame({scope:'cw',faction:'rep',enabled:['on']});slot='no-mode';fleet=1;selected='kam';state.fleets[0].at='sj';GC.move(state,1,'geo');render()`);includes(app.innerHTML,'No enabled compatible console mode');assert(!app.innerHTML.includes('Lock in &amp; reveal orders'));
 run(`state=GC.newGame({scope:'cw',faction:'rep',enabled:['space']});slot='legacy';fleet=1;selected='kam';state.fleets[0].at='sj';GC.move(state,1,'geo');delete state.pending.bonusState;delete state.inventory;render()`);includes(app.innerHTML,'Original settings preserved');includes(app.innerHTML,'Report battle outcome');
-assert(html.includes('TEST <span>·</span> V0.5'));assert(read('sw.js').includes("'./supply.js'"));
+assert(html.includes('TEST <span>·</span> V1.0-RC1'));assert(read('sw.js').includes("'./supply.js'"));
 console.log('PASS: supply navigation, purchase persistence, colored credit log, hidden/locked selection, staged flow, reload, no-mode and legacy pending markup.');
