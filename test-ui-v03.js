@@ -29,5 +29,5 @@ assert.deepEqual(JSON.parse(storage.get('gc-v01-saves')).ui.inventory,[[],[]]);
 assert(alerts.every(x=>x==='This bonus is no longer available.'));
 run(`state=GC.newGame({scope:'cw',faction:'rep',enabled:['on']});slot='no-mode';fleet=1;selected='kam';state.fleets[0].at='sj';GC.move(state,1,'geo');render()`);includes(app.innerHTML,'No enabled compatible console mode');assert(!app.innerHTML.includes('Lock in &amp; reveal orders'));
 run(`state=GC.newGame({scope:'cw',faction:'rep',enabled:['space']});slot='legacy';fleet=1;selected='kam';state.fleets[0].at='sj';GC.move(state,1,'geo');delete state.pending.bonusState;delete state.inventory;render()`);includes(app.innerHTML,'Original settings preserved');includes(app.innerHTML,'Report battle outcome');
-assert(html.includes('TEST <span>·</span> V0.4'));assert(read('sw.js').includes("'./supply.js'"));
+assert(html.includes('TEST <span>·</span> V0.5'));assert(read('sw.js').includes("'./supply.js'"));
 console.log('PASS: supply navigation, purchase persistence, colored credit log, hidden/locked selection, staged flow, reload, no-mode and legacy pending markup.');

@@ -17,5 +17,5 @@ run(`state=GC.newGame({scope:'cw',faction:'rep',boarding:true,enabled:['space','
 includes(app.innerHTML,'CAPITAL SHIP BOARDING');includes(app.innerHTML,'Separatist Dreadnought');includes(app.innerHTML,'Verify the displayed mission');includes(app.innerHTML,'Console mission unavailable');includes(app.innerHTML,'Select military bonus');
 run(`skipBoard04()`);includes(app.innerHTML,'PLANETARY ENGAGEMENT');assert.equal(run('state.pending.kind'),'ground');
 run(`state=GC.newGame({scope:'cw',faction:'rep',enabled:['space','sup','on']});slot='supply-ui';tab='supply';fleet=1;selected='kam';render()`);
-includes(app.innerHTML,'Buy Tactical Support for 300 credits');includes(html,'id="operations"');includes(html,'id="boarding"');includes(html,'TEST <span>·</span> V0.4');
+includes(app.innerHTML,'Buy Tactical Support for 300 credits');includes(html,'id="operations"');includes(html,'id="boarding"');includes(html,'TEST <span>·</span> V0.5');
 console.log('PASS: operation markers and launch, solo result flow, lost HQ UI, intelligence, provisional boarding fallback, Tactical Support and V0.4 setup markup');
