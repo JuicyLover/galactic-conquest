@@ -61,7 +61,7 @@ const GC_SUPPLY=(()=>{
  garrison:'Adds friendly troops or starfighters to your team.',
  supplies:'Earn Battle Points faster in Instant Action.',
  recon:'Switches the ground Arcade minimap to Precise.',
- tactical:'Adds extra time per elimination in Onslaught (operations pending).',
+ tactical:'Adds extra time per elimination in Onslaught special operations.',
  elite:'Increases friendly reinforcement availability in Instant Action.',
  armor:'Adds a friendly vehicle in Supremacy.',
  shield:'Increases your health in ground Arcade.',

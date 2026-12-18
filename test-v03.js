@@ -28,7 +28,7 @@ ok(!S.applicable('tactical','sup',G.baseline('sup'),'p'),'no unavailable modifie
 for(const key of Object.keys(D.factions)){
  let s=G.newGame({scope:'all',faction:key,specialties:false,economy:'classic'});
  equal(s.inventory,[[],[]],'empty inventory on new campaign');equal(G.bonusCatalog(s).length,12,'catalog count');
- ok(!G.bonusCatalog(s).find(b=>b.id==='tactical').available,'operations only bonus deferred');
+ ok(G.bonusCatalog(s).find(b=>b.id==='tactical').available,'V0.4 operations bonus unlocked');
  equal(S.price(s,s.player,'shield').cost,600,'base pricing');
  ok(!G.buyBonus(s,1-s.player,'garrison'),'enemy cannot buy on player turn');
  ok(G.buyBonus(s,s.player,'garrison'),'purchase');equal(s.credits[s.player],800,'charge once');
@@ -44,7 +44,7 @@ equal(S.price(s,1,'sabotage').cost,450,'Endor discount');
 s.ownership.tat=1;equal(S.price(s,1,'sabotage').cost,420,'AI receives same capped discount');equal(S.price(s,0,'shield').cost,450,'loss of Black Market removes discount');
 s=G.newGame({scope:'cw',faction:'rep',enabled:['sup'],economy:'classic'});
 ok(!G.buyBonus(s,0,'energy'),'mode incompatible purchase blocked');s.credits[0]=1;ok(!G.buyBonus(s,0,'supplies'),'insufficient funds blocked');
-s=G.newGame({scope:'cw',faction:'rep',enabled:['on','son']});
+s=G.newGame({scope:'cw',faction:'rep',enabled:['on','son'],operations:false});
 ok(!G.bonusCatalog(s).some(x=>x.available),'only deferred modes are not a supply shop');
 // Staged battle: pending snapshot and hidden selection before any expenditure.
 s=G.newGame({scope:'cw',faction:'rep',enabled:['sup','space'],invasion:'staged',economy:'classic',specialties:false});

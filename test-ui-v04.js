@@ -1,0 +1,21 @@
+// Node markup/interaction tests. Real visual and console checks remain on-device.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8'),html=read('index.html'),app={innerHTML:''},storage=new Map(),chosen={value:''};
+const document={getElementById(id){return id==='app'?app:{}},querySelector(q){return q==='input[name="battleBonus03"]:checked'?chosen:null}};
+const c=vm.createContext({console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},alert(){},confirm:()=>true});
+for(const file of ['data.js','supply.js','engine.js'])vm.runInContext(read(file),c);
+vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1],c);vm.runInContext(read('v02.js'),c);
+const run=x=>vm.runInContext(x,c),includes=(a,b)=>assert(a.includes(b),b);
+run(`state=GC.newGame({scope:'cw',faction:'rep',specialties:true,boarding:true});slot='v04-ui';tab='map';fleet=1;selected='kam';state.round=5;GC.scheduleOperation(state,0);render()`);
+includes(app.innerHTML,'Special operation');includes(app.innerHTML,'operation-mark04');includes(app.innerHTML,'Launch operation');includes(app.innerHTML,'Through R7');includes(app.innerHTML,'◆ Operation');
+run('launchOperation04(1)');includes(app.innerHTML,'SPECIAL OPERATION');includes(app.innerHTML,'Select military bonus');includes(app.innerHTML,'Operations are solo');includes(app.innerHTML,'Complete the elimination objective');chosen.value='';run('commitBonus03()');
+includes(app.innerHTML,'Final console settings');includes(app.innerHTML,'Report operation outcome');includes(app.innerHTML,'✓ Success');includes(app.innerHTML,'✕ Failure');run('result(false)');assert.equal(run('state.opStats.failure[0]'),1);assert.equal(run('state.fleets[0].id'),1);includes(app.innerHTML,'Next scheduled opportunity');
+run(`state.hq[0]=null;state.credits[0]=1200;render()`);includes(app.innerHTML,'Headquarters lost');includes(app.innerHTML,'Establish HQ · 1,000 CR');run("relocateHQ04('kam')");assert.equal(run('state.hq[0]'),'kam');assert.equal(run('state.credits[0]'),200);assert(!app.innerHTML.includes('Headquarters lost'));
+run(`tab='intel';render()`);includes(app.innerHTML,'Strategic intelligence');includes(app.innerHTML,'Controlled planetary specialties');includes(app.innerHTML,'Classified');includes(app.innerHTML,'0 success · 1 failed');includes(app.innerHTML,'Campaign log');
+run(`state=GC.newGame({scope:'all',faction:'emp'});slot='intel';tab='intel';state.inventory[0]=['energy','garrison'];state.ownership.yav=1;render()`);includes(app.innerHTML,'Energy Boost, Garrison');includes(app.innerHTML,'Enemy movement forecast');
+run(`state=GC.newGame({scope:'cw',faction:'rep',boarding:true,enabled:['space','sup','attack','defend']});slot='board-ui';fleet=1;selected='geo';state.fleets[0].at='sj';GC.move(state,1,'geo');GC.commitBattle(state,null);GC.resolve(state,true);render()`);
+includes(app.innerHTML,'CAPITAL SHIP BOARDING');includes(app.innerHTML,'Separatist Dreadnought');includes(app.innerHTML,'Verify the displayed mission');includes(app.innerHTML,'Console mission unavailable');includes(app.innerHTML,'Select military bonus');
+run(`skipBoard04()`);includes(app.innerHTML,'PLANETARY ENGAGEMENT');assert.equal(run('state.pending.kind'),'ground');
+run(`state=GC.newGame({scope:'cw',faction:'rep',enabled:['space','sup','on']});slot='supply-ui';tab='supply';fleet=1;selected='kam';render()`);
+includes(app.innerHTML,'Buy Tactical Support for 300 credits');includes(html,'id="operations"');includes(html,'id="boarding"');includes(html,'TEST <span>·</span> V0.4');
+console.log('PASS: operation markers and launch, solo result flow, lost HQ UI, intelligence, provisional boarding fallback, Tactical Support and V0.4 setup markup');
